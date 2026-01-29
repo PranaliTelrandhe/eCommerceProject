@@ -1,0 +1,39 @@
+name: C Code Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repo
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Step 2: Install C tools
+      - name: Install C tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang cppcheck
+
+      # Step 3: Compile C code (optional, to catch compile errors)
+      - name: Compile C files
+        run: |
+          gcc -Wall -Wextra -o test_program *.c
+
+      # Step 4: Run static analysis with cppcheck
+      - name: Static analysis with cppcheck
+        run: |
+          cppcheck --enable=all --inconclusive --std=c11 --force .
+
+      # Step 5: Optional: Run clang-tidy for deeper analysis
+      - name: Analyze with clang-tidy
+        run: |
+          for file in *.c; do
+            clang-tidy "$file" -- -I.
+          done
